@@ -47,6 +47,11 @@ func main() {
 			fmt.Println("Error accepting connection:", err)
 			continue
 		}
+
+		server.mu.Lock()
+		server.clients[conn] = true
+		server.mu.Unlock()
+
 		go server.handleConnection(conn)
 	}
 }
