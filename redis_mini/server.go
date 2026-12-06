@@ -64,22 +64,14 @@ func main() {
 	defer shutdownServer(server)
 	go acceptConnections(server)
 
-	for {
-		select {
-		case <-server.shutdown:
-			server.wg.Wait()
-			for conn := range server.clients {
-				conn.Close()
-				server.mu.Lock()
-				delete(server.clients, conn)
-				server.mu.Unlock()
-			}
-
-			server.ln.Close()
-			return
-
-		default:
-
-		}
+	<-server.shutdown
+	server.wg.Wait()
+	for conn := range server.clients {
+		conn.Close()
+		server.mu.Lock()
+		delete(server.clients, conn)
+		server.mu.Unlock()
 	}
+
+	server.ln.Close()
 }
