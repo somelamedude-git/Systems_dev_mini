@@ -30,3 +30,5 @@ func EncodeCommand(cmd string) []byte {
 
 	return buf.Bytes()
 }
+
+func 
