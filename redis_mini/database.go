@@ -24,6 +24,12 @@ func (db *Database) Set(key string, value string) {
 	db.dataStruct[key] = value
 }
 
+func (db *Database) Del(key string) {
+	db.mu.Lock()
+	defer db.mu.Unlock()
+	delete(db.dataStruct, key)
+}
+
 func NewDatabase() *Database {
 	return &Database{
 		dataStruct: make(map[string]string),
