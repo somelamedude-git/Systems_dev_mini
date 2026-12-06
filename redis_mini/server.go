@@ -12,6 +12,7 @@ type Server struct {
 	mu       sync.Mutex
 	wg       sync.WaitGroup
 	shutdown chan struct{}
+	db       *Database
 }
 
 func createServer(addr string) (net.Listener, error) {
@@ -59,6 +60,7 @@ func main() {
 		ln:       ln,
 		clients:  make(map[net.Conn]bool),
 		shutdown: make(chan struct{}),
+		db:       NewDatabase(),
 	}
 
 	defer shutdownServer(server)

@@ -81,7 +81,6 @@ func DecodeCommand(buf *bytes.Buffer) (Command, error) {
 			return Command{}, err
 		}
 
-		// Consume trailing CRLF.
 		crlf := make([]byte, 2)
 		if _, err := io.ReadFull(reader, crlf); err != nil {
 			return Command{}, err
