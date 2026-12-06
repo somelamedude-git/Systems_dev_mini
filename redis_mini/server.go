@@ -55,6 +55,16 @@ func main() {
 	for {
 		select {
 		case <-server.shutdown:
+			server.wg.Wait()
+			for conn := range server.clients {
+				conn.Close()
+				server.mu.Lock()
+				delete(server.clients, conn)
+				server.mu.Unlock()
+			}
+
+			server.ln.Close()
+			return
 
 		case <-server.connChan:
 			conn, err := ln.Accept()
