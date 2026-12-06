@@ -12,7 +12,6 @@ type Server struct {
 	mu       sync.Mutex
 	wg       sync.WaitGroup
 	shutdown chan struct{}
-	connChan chan struct{}
 }
 
 func createServer(addr string) (net.Listener, error) {
@@ -24,9 +23,22 @@ func createServer(addr string) (net.Listener, error) {
 }
 
 func shutdownServer(server *Server) error {
-	server.ln.Close()
-	server.wg.Wait()
+	server.shutdown <- struct{}{}
 	return nil
+}
+
+func acceptConnections(server *Server) {
+	for {
+		conn, err := server.ln.Accept()
+		if err != nil {
+			fmt.Println("Error accepting connection:", err)
+			continue
+		}
+		server.mu.Lock()
+		server.clients[conn] = true
+		server.mu.Unlock()
+		go server.handleConnection(conn)
+	}
 }
 
 func (s *Server) handleConnection(conn net.Conn) {
@@ -47,10 +59,10 @@ func main() {
 		ln:       ln,
 		clients:  make(map[net.Conn]bool),
 		shutdown: make(chan struct{}),
-		connChan: make(chan struct{}),
 	}
 
 	defer shutdownServer(server)
+	go acceptConnections(server)
 
 	for {
 		select {
@@ -66,18 +78,8 @@ func main() {
 			server.ln.Close()
 			return
 
-		case <-server.connChan:
-			conn, err := ln.Accept()
-			if err != nil {
-				fmt.Println("Error accepting connection:", err)
-				continue
-			}
+		default:
 
-			server.mu.Lock()
-			server.clients[conn] = true
-			server.mu.Unlock()
-
-			go server.handleConnection(conn)
 		}
 	}
 }
