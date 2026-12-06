@@ -6,6 +6,11 @@ import (
 	"strings"
 )
 
+type ClientData struct{
+	client string
+	database *Database
+}
+
 func encodeBulkString(s string, buf bytes.Buffer) {
 	buf.WriteString("$")
 	buf.WriteString(strconv.Itoa(len(s)))
@@ -31,4 +36,3 @@ func EncodeCommand(cmd string) []byte {
 	return buf.Bytes()
 }
 
-func 
